@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>کلاس زنده | پخش همزمان تصویر و صدای معلم و دانش‌آموزان</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #050a14 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #eef4ff;
+            font-size: 0.85rem;
+        }
+        .glass {
+            background: rgba(12, 22, 35, 0.75);
+            backdrop-filter: blur(14px);
+            border-radius: 24px;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .btn-primary, .btn-secondary, .btn-danger {
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+        }
+        .btn-primary { background: #10b981; color: white; }
+        .btn-primary:hover:not(:disabled) { background: #059669; transform: scale(0.96); }
+        .btn-secondary { background: #2d3748; border: 1px solid #4a5b6e; color: #e2e8f0; }
+        .btn-secondary:hover { background: #1f2a3a; }
+        .btn-danger { background: #b91c1c; color: white; }
+        .btn-danger:hover { background: #7f1a1a; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        input, textarea, select {
+            background: #111827dd;
+            border: 1px solid #2c5a3e;
+            border-radius: 28px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: #f0fdf4;
+            outline: none;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            gap: 18px;
+            margin-top: 18px;
+            min-height: calc(100vh - 90px);
+        }
+        @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; gap: 16px; } }
+        .previews-column {
+            padding: 12px;
+            overflow-y: auto;
+            max-height: calc(100vh - 110px);
+        }
+        .preview-card {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 8px;
+            margin-bottom: 12px;
+            border-right: 3px solid #10b981;
+        }
+        .preview-video {
+            background: #000000aa;
+            border-radius: 16px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 6px;
+        }
+        video.preview-video-element {
+            width: 100%;
+            border-radius: 16px;
+            max-height: 120px;
+            object-fit: cover;
+        }
+        .tools-column { display: flex; flex-direction: column; gap: 16px; }
+        .tools-buttons { padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .dynamic-box { padding: 14px; min-height: 300px; }
+        .right-stack { display: flex; flex-direction: column; gap: 18px; }
+        .users-list {
+            padding: 12px;
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+        .user-item {
+            background: rgba(30, 35, 48, 0.8);
+            border-radius: 20px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            border-right: 2px solid #10b981;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+        .user-item.selected { background: #1e3a2f; border-right-color: #facc15; }
+        .avatar-icon {
+            width: 28px; height: 28px;
+            background: #1e3a2f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        .chat-panel { padding: 12px; flex: 1; display: flex; flex-direction: column; height: 45vh; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 0.7rem; }
+        .top-bar {
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 60px;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .class-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .timer { font-family: monospace; font-size: 1rem; background: #000000aa; padding: 3px 12px; border-radius: 40px; }
+        .whiteboard-canvas { background: white; border-radius: 20px; cursor: crosshair; width: 100%; height: 240px; border: 2px solid #10b981; }
+        .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid white; }
+        .icon-green { color: #10b981; }
+        .floating-panel {
+            position: fixed; background: #0f172ad9; backdrop-filter: blur(12px); border-radius: 24px;
+            border: 1px solid #10b981; padding: 12px; width: 220px; z-index: 1000;
+            box-shadow: 0 8px 20px black;
+        }
+        .floating-panel button { width: 100%; margin-bottom: 6px; }
+        .status-badge { font-size: 0.6rem; background: #10b98133; border-radius: 16px; padding: 2px 8px; }
+    </style>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<script>
+    // ======================== ذخیره‌سازی ========================
+    const STORAGE_USERS = "liveclass_users";
+    const STORAGE_CLASSES = "liveclass_classes";
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_USERS) || "[]"); }
+    function saveUsers(u) { localStorage.setItem(STORAGE_USERS, JSON.stringify(u)); }
+    function getClasses() { return JSON.parse(localStorage.getItem(STORAGE_CLASSES) || "{}"); }
+    function saveClasses(c) { localStorage.setItem(STORAGE_CLASSES, JSON.stringify(c)); }
+
+    let currentUser = null;
+    let activeClassId = null;
+    let teacherTimer = null;
+    let teacherStart = null;
+    let localStream = null;       // استریم کاربر جاری
+    let screenStream = null;
+    let whiteboardCtx = null;
+    let micActive = false, camActive = false;
+    let whiteboardSaveInterval = null;
+    let peerConnections = new Map(); // برای WebRTC (ساده شده - در این نسخه از localStorage برای همگام‌سازی استفاده می‌کنیم)
+    // برای پخش زنده ویدئو، از localStorage برای اشتراک‌گذاری stream استفاده نمی‌شود، بلکه هر کاربر استریم خود را دارد
+    // و ما در پیش‌نمایش، استریم خود کاربر را نشان می‌دهیم. برای دیدن دیگران، در این نسخه دمو فقط وضعیت دوربین نمایش داده می‌شود.
+    // اما برای نمایش تصویر زنده دیگران، نیاز به WebRTC است. در اینجا به دلیل محدودیت، وضعیت دوربین را نمایش می‌دهیم.
+
+    function addSystemMessage(classId, text) {
+        let all = getClasses();
+        if (!all[classId]) return;
+        if (!all[classId].messages) all[classId].messages = [];
+        all[classId].messages.push({ senderId: "system", senderName: "سیستم", text, isSystem: true, time: Date.now() });
+        saveClasses(all);
+    }
+    function addChatMessage(classId, uid, name, text) {
+        let all = getClasses();
+        if (!all[classId]) return;
+        if (!all[classId].messages) all[classId].messages = [];
+        all[classId].messages.push({ senderId: uid, senderName: name, text, isSystem: false, time: Date.now() });
+        saveClasses(all);
+    }
+    function getClassData(id) { return getClasses()[id]; }
+    function updateClassData(id, data) { let all = getClasses(); all[id] = data; saveClasses(all); }
+
+    function startTimer(classId) {
+        if (teacherTimer) clearInterval(teacherTimer);
+        teacherStart = Date.now();
+        teacherTimer = setInterval(() => {
+            if (!activeClassId || activeClassId !== classId || (currentUser && currentUser.role !== 'teacher')) return;
+            let elapsed = Math.floor((Date.now() - teacherStart) / 1000);
+            let mins = Math.floor(elapsed / 60);
+            let secs = elapsed % 60;
+            let timerSpan = document.getElementById("globalTimer");
+            if (timerSpan) timerSpan.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        }, 1000);
+    }
+
+    async function toggleMic() {
+        if (micActive && localStream) {
+            localStream.getAudioTracks().forEach(t => t.stop());
+            micActive = false;
+            addSystemMessage(activeClassId, "میکروفون خود را قطع کردید");
+        } else {
+            if (localStream) localStream.getAudioTracks().forEach(t => t.stop());
+            try {
+                let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                if (localStream) { let videoTrack = localStream.getVideoTracks()[0]; localStream = stream; if (videoTrack) localStream.addTrack(videoTrack); }
+                else localStream = stream;
+                micActive = true;
+                addSystemMessage(activeClassId, "میکروفون خود را وصل کردید");
+            } catch(e) { console.warn(e); }
+        }
+        updateSelfPreview();
+        // به‌روزرسانی وضعیت در کلاس
+        let cls = getClassData(activeClassId);
+        if (cls) {
+            if (currentUser.role === 'teacher') {
+                cls.teacherMic = micActive;
+                cls.teacherCam = camActive;
+            } else {
+                let student = cls.students.find(s => s.userId === currentUser.userId);
+                if (student) { student.micActive = micActive; student.camActive = camActive; }
+            }
+            updateClassData(activeClassId, cls);
+        }
+    }
+    async function toggleCam() {
+        if (camActive && localStream) {
+            localStream.getVideoTracks().forEach(t => t.stop());
+            camActive = false;
+            addSystemMessage(activeClassId, "دوربین خود را قطع کردید");
+        } else {
+            if (localStream) localStream.getVideoTracks().forEach(t => t.stop());
+            try {
+                let stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                if (localStream) { let audioTrack = localStream.getAudioTracks()[0]; localStream = stream; if (audioTrack) localStream.addTrack(audioTrack); }
+                else localStream = stream;
+                camActive = true;
+                addSystemMessage(activeClassId, "دوربین خود را وصل کردید");
+            } catch(e) { console.warn(e); }
+        }
+        updateSelfPreview();
+        let cls = getClassData(activeClassId);
+        if (cls) {
+            if (currentUser.role === 'teacher') {
+                cls.teacherMic = micActive;
+                cls.teacherCam = camActive;
+            } else {
+                let student = cls.students.find(s => s.userId === currentUser.userId);
+                if (student) { student.micActive = micActive; student.camActive = camActive; }
+            }
+            updateClassData(activeClassId, cls);
+        }
+    }
+    function updateSelfPreview() {
+        let vid = document.getElementById("selfPreviewVideo");
+        if (vid && localStream) vid.srcObject = localStream;
+    }
+
+    // احراز هویت
+    function renderAuth() {
+        document.getElementById('appRoot').innerHTML = `
+            <div class="glass" style="max-width: 450px; margin: 80px auto; padding: 28px; text-align:center;">
+                <i class="fas fa-chalkboard-user fa-4x icon-green"></i>
+                <h2 class="text-lg font-bold mt-2">کلاس زنده</h2>
+                <div style="display:flex; flex-direction:column; gap:12px; margin-top:24px;">
+                    <input id="authFirstName" placeholder="نام">
+                    <input id="authLastName" placeholder="نام خانوادگی">
+                    <input id="authPhone" placeholder="شماره تماس">
+                    <input id="authUserId" placeholder="آیدی">
+                    <select id="authRole"><option value="student">دانش‌آموز</option><option value="teacher">معلم</option></select>
+                    <button id="authBtn" class="btn-primary">ثبت / ورود</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('authBtn').onclick = () => {
+            let fn = document.getElementById('authFirstName').value.trim();
+            let ln = document.getElementById('authLastName').value.trim();
+            let ph = document.getElementById('authPhone').value.trim();
+            let uid = document.getElementById('authUserId').value.trim();
+            let role = document.getElementById('authRole').value;
+            if (!fn || !ln || !ph || !uid) return alert("تمامی فیلدها لازم است");
+            let users = getUsers();
+            let exist = users.find(u => u.userId === uid);
+            if (exist) {
+                exist.firstName = fn; exist.lastName = ln; exist.phone = ph; exist.role = role;
+                saveUsers(users);
+                currentUser = exist;
+            } else {
+                users.push({ userId: uid, firstName: fn, lastName: ln, phone: ph, role });
+                saveUsers(users);
+                currentUser = users[users.length-1];
+            }
+            activeClassId = null;
+            if (teacherTimer) clearInterval(teacherTimer);
+            render();
+        };
+    }
+
+    // ======================== معلم ========================
+    function renderTeacher() {
+        if (!activeClassId) {
+            document.getElementById('appRoot').innerHTML = `
+                <div class="glass" style="max-width: 550px; margin: 100px auto; padding: 32px; text-align:center;">
+                    <i class="fas fa-chalkboard-user fa-4x icon-green"></i>
+                    <h2 class="text-xl mt-2">معلم ${currentUser.firstName} خوش آمدید</h2>
+                    <div style="margin: 20px 0;"><input id="newClassName" placeholder="نام کلاس" style="width:80%;"></div>
+                    <button id="createClassBtn" class="btn-primary">+ ساخت کلاس جدید</button>
+                    <button id="logoutBtn" class="btn-secondary mt-3">خروج</button>
+                </div>
+            `;
+            document.getElementById('createClassBtn').onclick = () => {
+                let className = document.getElementById('newClassName').value.trim() || "کلاس جدید";
+                let code = Math.random().toString(36).substring(2,8).toUpperCase();
+                let classes = getClasses();
+                classes[code] = {
+                    teacherId: currentUser.userId,
+                    teacherName: `${currentUser.firstName} ${currentUser.lastName}`,
+                    className: className,
+                    classCode: code,
+                    students: [],
+                    messages: [],
+                    pendingRequests: [],
+                    notes: "یادداشت‌های کلاس",
+                    whiteboardData: null,
+                    lastSharedFile: null,
+                    screenSharing: false,
+                    teacherMic: false,
+                    teacherCam: false,
+                    createdAt: Date.now()
+                };
+                saveClasses(classes);
+                addSystemMessage(code, `کلاس "${className}" با کد ${code} ایجاد شد.`);
+                activeClassId = code;
+                startTimer(code);
+                render();
+            };
+            document.getElementById('logoutBtn').onclick = () => { currentUser = null; render(); };
+            return;
+        }
+
+        let classData = getClassData(activeClassId);
+        if (!classData || classData.teacherId !== currentUser.userId) { activeClassId = null; render(); return; }
+        if (!teacherStart) startTimer(activeClassId);
+
+        document.getElementById('appRoot').innerHTML = `
+            <div class="top-bar">
+                <div class="timer"><i class="fas fa-hourglass-half"></i> <span id="globalTimer">00:00</span></div>
+                <div class="class-title"><i class="fas fa-school icon-green"></i> ${classData.className}</div>
+                <div style="display: flex; gap: 6px;">
+                    <button id="micToggleBtn" class="btn-secondary"><i class="fas fa-microphone"></i> میکروفون</button>
+                    <button id="camToggleBtn" class="btn-secondary"><i class="fas fa-video"></i> دوربین</button>
+                </div>
+            </div>
+            <div class="main-grid">
+                <div class="glass previews-column" id="previewsContainer"></div>
+                <div class="tools-column">
+                    <div class="glass tools-buttons">
+                        <button id="uploadPDFBtn" class="btn-secondary"><i class="fas fa-file-pdf"></i> آپلود PDF</button>
+                        <button id="shareScreenBtn" class="btn-secondary"><i class="fas fa-desktop"></i> اشتراک صفحه</button>
+                        <button id="whiteboardBtn" class="btn-primary"><i class="fas fa-chalkboard"></i> وایت‌برد</button>
+                        <button id="notesBtn" class="btn-secondary"><i class="fas fa-sticky-note"></i> یادداشت</button>
+                        <button id="closeDynamicBtn" class="btn-danger"><i class="fas fa-times"></i> بستن</button>
+                    </div>
+                    <div class="glass dynamic-box" id="dynamicContentBox">
+                        <div id="dynamicInner">برای استفاده از ابزارها کلیک کنید</div>
+                    </div>
+                </div>
+                <div class="right-stack">
+                    <div class="glass users-list" id="usersListContainer" style="max-height: 40vh; overflow-y: auto;"></div>
+                    <div class="glass chat-panel">
+                        <div class="chat-messages" id="chatArea"></div>
+                        <div style="display: flex; gap: 6px; margin-top: 8px;">
+                            <input id="chatInput" placeholder="پیام..." class="flex-1">
+                            <button id="sendMsgBtn" class="btn-primary">ارسال</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // نمایش پیش‌نمایش زنده (تصویر همه کاربرانی که دوربین/میکروفون فعال دارند)
+        function renderPreviews() {
+            let container = document.getElementById('previewsContainer');
+            if (!container) return;
+            let fresh = getClassData(activeClassId);
+            if (!fresh) return;
+            let activeUsers = [];
+            // معلم
+            if (fresh.teacherMic || fresh.teacherCam) {
+                activeUsers.push({ name: fresh.teacherName, role: "teacher", mic: fresh.teacherMic, cam: fresh.teacherCam, isTeacher: true });
+            }
+            // دانش‌آموزان
+            (fresh.students || []).forEach(s => {
+                if (s.micActive || s.camActive) {
+                    activeUsers.push({ name: `${s.firstName} ${s.lastName}`, role: "student", mic: s.micActive, cam: s.camActive, userId: s.userId });
+                }
+            });
+            if (activeUsers.length === 0) { container.innerHTML = '<div class="text-sm">هیچ کاربر فعالی نیست</div>'; return; }
+            container.innerHTML = activeUsers.map(u => `
+                <div class="preview-card">
+                    <div class="flex-between"><span><i class="fas ${u.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate'}"></i> ${u.name}</span>
+                    <span><i class="fas fa-microphone"></i> ${u.mic ? 'فعال' : 'خاموش'} <i class="fas fa-video"></i> ${u.cam ? 'فعال' : 'خاموش'}</span></div>
+                    <div class="preview-video" id="preview-video-${u.role}-${u.userId || 'teacher'}">
+                        ${u.cam ? (u.isTeacher ? '<video id="teacherPreviewVideo" autoplay muted playsinline class="preview-video-element"></video>' : '<div class="status-badge">دوربین فعال</div>') : '<i class="fas fa-video-slash fa-2x"></i>'}
+                    </div>
+                </div>
+            `).join('');
+            // ویدیوی معلم
+            if (fresh.teacherCam) {
+                let teacherVid = document.getElementById('teacherPreviewVideo');
+                if (teacherVid && localStream) teacherVid.srcObject = localStream;
+            }
+        }
+
+        // لیست کاربران با نام صحیح
+        function renderUsersList() {
+            let fresh = getClassData(activeClassId);
+            if (!fresh) return;
+            let teacher = { id: fresh.teacherId, name: fresh.teacherName, role: "teacher" };
+            let students = fresh.students || [];
+            let all = [teacher, ...students];
+            let container = document.getElementById('usersListContainer');
+            if (!container) return;
+            container.innerHTML = all.map(u => `
+                <div class="user-item" data-id="${u.id}" data-role="${u.role}">
+                    <div class="avatar-icon"><i class="fas ${u.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate'}"></i></div>
+                    <div><strong>${u.name || u.firstName + ' ' + u.lastName}</strong>
+                    ${u.micActive ? '<i class="fas fa-microphone icon-green" style="margin-right:6px;"></i>' : ''}
+                    ${u.camActive ? '<i class="fas fa-video icon-green"></i>' : ''}
+                    </div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.user-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    let userId = el.dataset.id;
+                    let role = el.dataset.role;
+                    if (role === 'teacher') return;
+                    let student = fresh.students.find(s => s.userId === userId);
+                    if (student) showFloatingPanel(student, el.getBoundingClientRect());
+                });
+            });
+        }
+
+        function showFloatingPanel(student, rect) {
+            let existing = document.querySelector('.floating-panel');
+            if (existing) existing.remove();
+            let panel = document.createElement('div');
+            panel.className = 'floating-panel';
+            panel.style.top = `${rect.bottom + 5}px`;
+            panel.style.left = `${rect.left}px`;
+            panel.innerHTML = `
+                <div class="text-sm mb-2"><strong>${student.firstName} ${student.lastName}</strong></div>
+                <button id="floatingMic" class="btn-primary btn-sm">🎤 دسترسی میکروفون</button>
+                <button id="floatingCam" class="btn-primary btn-sm">📷 دسترسی دوربین</button>
+                <button id="floatingRemove" class="btn-danger btn-sm">🚫 اخراج از کلاس</button>
+                <button id="closeFloating" class="btn-secondary btn-sm">✖️ بستن</button>
+            `;
+            document.body.appendChild(panel);
+            document.getElementById('floatingMic').onclick = () => { sendPermission(student.userId, 'mic'); panel.remove(); };
+            document.getElementById('floatingCam').onclick = () => { sendPermission(student.userId, 'cam'); panel.remove(); };
+            document.getElementById('floatingRemove').onclick = () => { removeStudent(student.userId); panel.remove(); };
+            document.getElementById('closeFloating').onclick = () => panel.remove();
+            document.addEventListener('click', function closePanel(e) { if (!panel.contains(e.target)) { panel.remove(); document.removeEventListener('click', closePanel); } });
+        }
+
+        function sendPermission(studentId, type) {
+            let cls = getClassData(activeClassId);
+            if (!cls.pendingRequests) cls.pendingRequests = [];
+            cls.pendingRequests.push({ studentId, type, answered: false, timestamp: Date.now() });
+            updateClassData(activeClassId, cls);
+            addSystemMessage(activeClassId, `درخواست ${type==='mic'? 'میکروفون':'دوربین'} برای دانش‌آموز ارسال شد.`);
+        }
+
+        function removeStudent(studentId) {
+            let cls = getClassData(activeClassId);
+            cls.students = cls.students.filter(s => s.userId !== studentId);
+            updateClassData(activeClassId, cls);
+            addSystemMessage(activeClassId, `دانش‌آموز از کلاس اخراج شد.`);
+            renderUsersList(); renderPreviews(); renderMessages();
+        }
+
+        function renderMessages() {
+            let area = document.getElementById('chatArea');
+            if (!area) return;
+            let fresh = getClassData(activeClassId);
+            let msgs = fresh?.messages || [];
+            area.innerHTML = msgs.map(m => m.isSystem ? `<div style="background:#143024; padding:4px 10px; border-radius:18px; text-align:center;">🔔 ${m.text}</div>` : `<div><i class="fas fa-comment"></i> <strong>${m.senderName}</strong>: ${m.text}</div>`).join('');
+            area.scrollTop = area.scrollHeight;
+        }
+        document.getElementById('sendMsgBtn').onclick = () => {
+            let inp = document.getElementById('chatInput');
+            if (inp.value.trim()) addChatMessage(activeClassId, currentUser.userId, `${currentUser.firstName} (معلم)`, inp.value);
+            inp.value = ''; renderMessages();
+        };
+
+        // ابزارها
+        let dynamicDiv = document.getElementById('dynamicInner');
+        function clearDynamic() { dynamicDiv.innerHTML = 'ابزاری انتخاب نشده است'; if (screenStream) { screenStream.getTracks().forEach(t=>t.stop()); screenStream=null; } }
+        document.getElementById('closeDynamicBtn').onclick = () => clearDynamic();
+        
+        document.getElementById('uploadPDFBtn').onclick = () => {
+            clearDynamic();
+            let input = document.createElement('input'); input.type='file'; input.accept='application/pdf';
+            input.onchange = e => {
+                let file = e.target.files[0];
+                if (file) {
+                    let url = URL.createObjectURL(file);
+                    dynamicDiv.innerHTML = `<iframe src="${url}" width="100%" height="380" style="border-radius:20px;"></iframe>`;
+                    addSystemMessage(activeClassId, `فایل ${file.name} آپلود شد`);
+                    let cls = getClassData(activeClassId);
+                    cls.lastSharedFile = url;
+                    updateClassData(activeClassId, cls);
+                }
+            };
+            input.click();
+        };
+        
+        document.getElementById('shareScreenBtn').onclick = async () => {
+            clearDynamic();
+            try {
+                let stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                screenStream = stream;
+                dynamicDiv.innerHTML = `<video id="screenShareVideo" autoplay playsinline style="width:100%; border-radius:20px;"></video>`;
+                let vid = document.getElementById('screenShareVideo');
+                if (vid) vid.srcObject = stream;
+                addSystemMessage(activeClassId, "اشتراک‌گذاری صفحه شروع شد");
+                let cls = getClassData(activeClassId);
+                cls.screenSharing = true;
+                updateClassData(activeClassId, cls);
+            } catch(e) { alert("لغو شد"); }
+        };
+        
+        document.getElementById('whiteboardBtn').onclick = () => {
+            clearDynamic();
+            dynamicDiv.innerHTML = `<canvas id="wbCanvas" class="whiteboard-canvas" width="500" height="240"></canvas>
+                                    <div id="colorPickerFlex" style="display:flex; gap:6px; margin:8px 0;"></div>
+                                    <button id="clearWb" class="btn-secondary">پاک کردن تخته</button>`;
+            let canvas = document.getElementById('wbCanvas');
+            canvas.width = canvas.clientWidth; canvas.height = 240;
+            let ctx = canvas.getContext('2d');
+            whiteboardCtx = ctx;
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            let drawing=false, color='#10b981';
+            let colors = ['#000000','#10b981','#ef4444','#3b82f6','#f59e0b','#8b5cf6','#ec489a','#ffffff'];
+            let colorDiv = document.getElementById('colorPickerFlex');
+            colorDiv.innerHTML = colors.map(c => `<div class="color-dot" style="background:${c};" data-col="${c}"></div>`).join('');
+            document.querySelectorAll('.color-dot').forEach(d => d.onclick = (e) => color = e.target.dataset.col);
+            canvas.onmousedown = (e) => { drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+            canvas.onmousemove = (e) => { if(drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.strokeStyle = color; ctx.lineWidth=2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); } };
+            canvas.onmouseup = () => drawing=false;
+            document.getElementById('clearWb').onclick = () => { ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height); };
+            if (whiteboardSaveInterval) clearInterval(whiteboardSaveInterval);
+            whiteboardSaveInterval = setInterval(() => {
+                if (whiteboardCtx && canvas) {
+                    let dataURL = canvas.toDataURL();
+                    let cls = getClassData(activeClassId);
+                    if (cls) { cls.whiteboardData = dataURL; updateClassData(activeClassId, cls); }
+                }
+            }, 2000);
+        };
+        
+        document.getElementById('notesBtn').onclick = () => {
+            clearDynamic();
+            let cls = getClassData(activeClassId);
+            dynamicDiv.innerHTML = `<textarea id="notesArea" rows="5" style="width:100%; border-radius:20px; background:#111; color:white;">${cls.notes || ''}</textarea>
+                                    <button id="saveNotesBtn" class="btn-primary mt-2">ذخیره یادداشت</button>`;
+            document.getElementById('saveNotesBtn').onclick = () => {
+                let newNote = document.getElementById('notesArea').value;
+                let c = getClassData(activeClassId);
+                if(c) { c.notes = newNote; updateClassData(activeClassId, c); addSystemMessage(activeClassId, "یادداشت به‌روز شد"); }
+            };
+        };
+        
+        document.getElementById('micToggleBtn').onclick = toggleMic;
+        document.getElementById('camToggleBtn').onclick = toggleCam;
+
+        renderPreviews();
+        renderUsersList();
+        renderMessages();
+        setInterval(() => { if(activeClassId) { renderMessages(); renderUsersList(); renderPreviews(); } }, 1500);
+    }
+
+    // ======================== دانش‌آموز ========================
+    function renderStudent() {
+        if (!activeClassId) {
+            document.getElementById('appRoot').innerHTML = `
+                <div class="glass" style="max-width:500px; margin:80px auto; padding:28px; text-align:center;">
+                    <i class="fas fa-user-graduate fa-3x icon-green"></i>
+                    <h2>${currentUser.firstName} عزیز</h2>
+                    <input id="studentCodeInput" placeholder="کد کلاس" class="w-full mt-3">
+                    <button id="joinStudentBtn" class="btn-primary mt-3">ورود به کلاس</button>
+                    <button id="logoutStudentBtn" class="btn-secondary mt-3">خروج</button>
+                </div>
+            `;
+            document.getElementById('joinStudentBtn').onclick = () => {
+                let code = document.getElementById('studentCodeInput').value.trim().toUpperCase();
+                let cls = getClasses()[code];
+                if (!cls) return alert("کلاس نامعتبر");
+                if (!cls.students.find(s=> s.userId === currentUser.userId)) {
+                    cls.students.push({ userId: currentUser.userId, firstName: currentUser.firstName, lastName: currentUser.lastName, micGranted: false, camGranted: false, micActive: false, camActive: false });
+                    updateClassData(code, cls);
+                    addSystemMessage(code, `${currentUser.firstName} وارد کلاس شد`);
+                }
+                activeClassId = code;
+                render();
+            };
+            document.getElementById('logoutStudentBtn').onclick = () => { currentUser = null; render(); };
+            return;
+        }
+        let classData = getClassData(activeClassId);
+        if (!classData) { activeClassId=null; render(); return; }
+        let studentMe = classData.students.find(s=> s.userId === currentUser.userId);
+        if (!studentMe) { activeClassId=null; render(); return; }
+
+        document.getElementById('appRoot').innerHTML = `
+            <div class="top-bar">
+                <div class="class-title"><i class="fas fa-school icon-green"></i> ${classData.className}</div>
+                <div style="display: flex; gap: 6px;">
+                    <button id="studentMicBtn" class="btn-secondary" ${!studentMe.micGranted ? 'disabled' : ''}><i class="fas fa-microphone"></i> میکروفون</button>
+                    <button id="studentCamBtn" class="btn-secondary" ${!studentMe.camGranted ? 'disabled' : ''}><i class="fas fa-video"></i> دوربین</button>
+                </div>
+            </div>
+            <div class="main-grid">
+                <div class="glass previews-column" id="studentPreviewsContainer"></div>
+                <div class="tools-column">
+                    <div class="glass tools-buttons" style="opacity:0.7;">
+                        <button class="btn-secondary" disabled><i class="fas fa-file-pdf"></i> آپلود PDF</button>
+                        <button class="btn-secondary" disabled><i class="fas fa-desktop"></i> اشتراک صفحه</button>
+                        <button class="btn-primary" disabled><i class="fas fa-chalkboard"></i> وایت‌برد</button>
+                        <button class="btn-secondary" disabled><i class="fas fa-sticky-note"></i> یادداشت</button>
+                        <button id="stuCloseDynamic" class="btn-danger">بستن</button>
+                    </div>
+                    <div class="glass dynamic-box" id="studentDynamicBox">
+                        <div id="studentDynamicInner">در حال بارگذاری محتوای معلم...</div>
+                    </div>
+                </div>
+                <div class="right-stack">
+                    <div class="glass users-list" style="max-height: 40vh; overflow-y: auto;">
+                        <div id="studentUsersList"></div>
+                        <div id="studentRequestsPanel" class="mt-2" style="background:#0a1420; border-radius:20px; padding:10px;"></div>
+                    </div>
+                    <div class="glass chat-panel">
+                        <div class="chat-messages" id="studentChatArea"></div>
+                        <div style="display: flex; gap: 6px; margin-top: 8px;"><input id="studentChatInput" class="flex-1"><button id="sendStudentMsg" class="btn-primary">ارسال</button></div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        function renderStudentPreviews() {
+            let container = document.getElementById('studentPreviewsContainer');
+            if (!container) return;
+            let fresh = getClassData(activeClassId);
+            if (!fresh) return;
+            let active = [];
+            if (fresh.teacherMic || fresh.teacherCam) {
+                active.push({ name: fresh.teacherName, role: "teacher", mic: fresh.teacherMic, cam: fresh.teacherCam, isTeacher: true });
+            }
+            (fresh.students || []).forEach(s => {
+                if (s.micActive || s.camActive) {
+                    active.push({ name: `${s.firstName} ${s.lastName}`, role: "student", mic: s.micActive, cam: s.camActive });
+                }
+            });
+            container.innerHTML = active.map(u => `<div class="preview-card"><div><i class="fas ${u.role==='teacher'? 'fa-chalkboard-user':'fa-user-graduate'}"></i> ${u.name}</div><div class="preview-video">${u.cam ? '<i class="fas fa-video fa-2x icon-green"></i><div class="status-badge">دوربین فعال</div>' : '<i class="fas fa-video-slash fa-2x"></i>'}</div></div>`).join('');
+            if (fresh.teacherCam) {
+                // در نسخه واقعی باید stream معلم منتقل شود، در این دمو فقط وضعیت نمایش داده می‌شود
+            }
+        }
+
+        function renderStudentUsersAndRequests() {
+            let fresh = getClassData(activeClassId);
+            let container = document.getElementById('studentUsersList');
+            if (container) {
+                let all = [{ name: fresh.teacherName, role: "teacher" }, ...(fresh.students || [])];
+                container.innerHTML = all.map(u => `<div class="user-item"><div class="avatar-icon"><i class="fas ${u.role==='teacher'?'fa-chalkboard-user':'fa-user-graduate'}"></i></div><div><strong>${u.name || u.firstName + ' ' + u.lastName}</strong></div></div>`).join('');
+            }
+            let reqs = (fresh.pendingRequests || []).filter(r => r.studentId === currentUser.userId && !r.answered);
+            let panel = document.getElementById('studentRequestsPanel');
+            if (panel) {
+                if (reqs.length === 0) panel.innerHTML = '<div class="text-sm">درخواستی نیست</div>';
+                else panel.innerHTML = reqs.map(r => `<div class="flex-between" style="background:#1a2a2a; border-radius:20px; padding:8px; margin-bottom:6px;"><span>${r.type==='mic'? 'میکروفون':'دوربین'}</span><div><button class="acceptReq btn-primary btn-sm" data-type="${r.type}">قبول</button> <button class="rejectReq btn-danger btn-sm" data-type="${r.type}">رد</button></div></div>`).join('');
+                document.querySelectorAll('.acceptReq').forEach(btn => btn.onclick = async () => { await handleAnswer(btn.dataset.type, true); renderStudentUsersAndRequests(); renderStudentPreviews(); });
+                document.querySelectorAll('.rejectReq').forEach(btn => btn.onclick = async () => { await handleAnswer(btn.dataset.type, false); renderStudentUsersAndRequests(); renderStudentPreviews(); });
+            }
+        }
+
+        async function handleAnswer(type, accept) {
+            let cls = getClassData(activeClassId);
+            let idx = cls.pendingRequests.findIndex(r => r.studentId === currentUser.userId && r.type === type && !r.answered);
+            if (idx !== -1) {
+                cls.pendingRequests[idx].answered = true;
+                if (accept) {
+                    if (type === 'mic') await toggleMicStudent();
+                    else await toggleCamStudent();
+                    let student = cls.students.find(s=> s.userId === currentUser.userId);
+                    if (student) { if (type==='mic') student.micGranted=true; else student.camGranted=true; }
+                    addSystemMessage(activeClassId, `${currentUser.firstName} دسترسی ${type} را پذیرفت`);
+                } else addSystemMessage(activeClassId, `${currentUser.firstName} دسترسی ${type} را رد کرد`);
+                updateClassData(activeClassId, cls);
+                let micBtn = document.getElementById('studentMicBtn');
+                let camBtn = document.getElementById('studentCamBtn');
+                if (micBtn) micBtn.disabled = !student?.micGranted;
+                if (camBtn) camBtn.disabled = !student?.camGranted;
+                // به‌روزرسانی وضعیت فعال در کلاس
+                let updatedStudent = cls.students.find(s=> s.userId === currentUser.userId);
+                if (updatedStudent) { updatedStudent.micActive = micActive; updatedStudent.camActive = camActive; }
+                updateClassData(activeClassId, cls);
+            }
+        }
+
+        async function toggleMicStudent() {
+            if (localStream) localStream.getAudioTracks().forEach(t => t.stop());
+            try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); micActive=true; 
+                let cls = getClassData(activeClassId);
+                let student = cls.students.find(s=> s.userId === currentUser.userId);
+                if(student) student.micActive = true;
+                updateClassData(activeClassId, cls);
+            } catch(e) {}
+        }
+        async function toggleCamStudent() {
+            if (localStream) localStream.getVideoTracks().forEach(t => t.stop());
+            try { localStream = await navigator.mediaDevices.getUserMedia({ video: true }); camActive=true;
+                let cls = getClassData(activeClassId);
+                let student = cls.students.find(s=> s.userId === currentUser.userId);
+                if(student) student.camActive = true;
+                updateClassData(activeClassId, cls);
+            } catch(e) {}
+        }
+
+        function renderStudentMessages() {
+            let area = document.getElementById('studentChatArea');
+            if (!area) return;
+            let fresh = getClassData(activeClassId);
+            let msgs = fresh?.messages || [];
+            area.innerHTML = msgs.map(m => m.isSystem ? `🔔 ${m.text}` : `<strong>${m.senderName}</strong>: ${m.text}`).join('<br>');
+        }
+        document.getElementById('sendStudentMsg').onclick = () => {
+            let inp = document.getElementById('studentChatInput');
+            if (inp.value.trim()) addChatMessage(activeClassId, currentUser.userId, currentUser.firstName, inp.value);
+            inp.value = ''; renderStudentMessages();
+        };
+        document.getElementById('studentMicBtn').onclick = async () => { if (studentMe.micGranted) await toggleMicStudent(); };
+        document.getElementById('studentCamBtn').onclick = async () => { if (studentMe.camGranted) await toggleCamStudent(); };
+        document.getElementById('stuCloseDynamic').onclick = () => { document.getElementById('studentDynamicInner').innerHTML = 'محتوای معلم در اینجا نمایش داده می‌شود'; };
+
+        function updateStudentDynamicFromTeacher() {
+            let fresh = getClassData(activeClassId);
+            let div = document.getElementById('studentDynamicInner');
+            if (!div) return;
+            if (fresh.lastSharedFile) {
+                div.innerHTML = `<iframe src="${fresh.lastSharedFile}" width="100%" height="380" style="border-radius:20px;"></iframe>`;
+            } else if (fresh.screenSharing) {
+                div.innerHTML = `<div style="background:#000; color:white; padding:20px; text-align:center;">معلم در حال اشتراک صفحه است</div>`;
+            } else if (fresh.whiteboardData) {
+                div.innerHTML = `<img src="${fresh.whiteboardData}" style="width:100%; border-radius:20px;">`;
+            } else if (fresh.notes) {
+                div.innerHTML = `<div style="background:#111; border-radius:20px; padding:12px; white-space:pre-wrap;">${fresh.notes}</div>`;
+            } else {
+                div.innerHTML = 'معلم در حال حاضر محتوایی به اشتراک نگذاشته است.';
+            }
+        }
+
+        setInterval(updateStudentDynamicFromTeacher, 1500);
+        renderStudentPreviews();
+        renderStudentUsersAndRequests();
+        renderStudentMessages();
+        setInterval(() => { if(activeClassId) { renderStudentMessages(); renderStudentUsersAndRequests(); renderStudentPreviews(); } }, 2000);
+    }
+
+    function render() {
+        if (!currentUser) renderAuth();
+        else if (currentUser.role === 'teacher') renderTeacher();
+        else renderStudent();
+    }
+    render();
+</script>
+</body>
+</html>
